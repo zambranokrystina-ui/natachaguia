@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formulario de diagnóstico</title>
+<meta name="claude:search" content="Formulario de diagnóstico en español, por pasos, para preparar una asesoría de marketing sobre la creación y venta de una primera guía digital. Tiene barra de progreso, ocho secciones de preguntas abiertas y de casillas con opción Otros, y un aviso de privacidad siempre visible. Las respuestas se envían a una hoja de cálculo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y profesional, una asesora que prepara la sesión con calma
+   IDEA: un cuaderno de trabajo por capítulos, una sección por página
+   PICTURE: el propio formulario, con su barra de progreso por secciones
+   COLOUR and TYPE: ciruela de marca + fondo marfil + acento coral; Outfit + Inter
+   LAYOUT: una sola columna tranquila de 720px, aviso de privacidad fijo arriba de cada paso */
+
+/* ===== COLORES DE MARCA: cambiar aquí ===== */
+:root{color-scheme:light dark;
+ --marca:light-dark(#4a2558,#d9b8e6);      /* color principal (botones, títulos) */
+ --marca-suave:light-dark(#f3ebf6,#2e2036); /* fondos de bloques */
+ --acento:light-dark(#c4472a,#ff8a6b);     /* detalles, progreso */
+ --bg:light-dark(#fbf8f5,#17121a);
+ --card:light-dark(#ffffff,#211a25);
+ --ink:light-dark(#241a28,#f1eaf3);
+ --muted:light-dark(#62566a,#b9adbf);
+ --line:light-dark(#e4dce6,#3a3040);
+ --aviso:light-dark(#fff4e5,#33261a);--aviso-ink:light-dark(#7a3d00,#ffd2a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;color:var(--marca);margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(24px,3.6vw,32px)}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.marca{font:700 18px Outfit,sans-serif;color:var(--marca)}
+.paso{font-size:14px;color:var(--muted)}
+.barra{height:10px;background:var(--marca-suave);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--marca),var(--acento));border-radius:99px;transition:width .35s}
+.pasos{display:flex;gap:6px;margin:10px 0 18px;flex-wrap:wrap}
+.pasos button{flex:1 1 0;min-width:34px;height:34px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer}
+.pasos button.hecho{background:var(--marca-suave);color:var(--marca);border-color:transparent}
+.pasos button.actual{background:var(--marca);color:var(--card);border-color:var(--marca)}
+.aviso{background:var(--aviso);color:var(--aviso-ink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:20px}
+.aviso b{display:block;margin-bottom:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,36px)}
+.intro p{margin:0 0 .8em}.sub{font:500 18px Outfit,sans-serif;color:var(--acento);margin:0 0 14px}
+.q{margin:0 0 26px}.q:last-child{margin-bottom:0}
+.q label.t,.q .t{display:block;font-weight:600;margin-bottom:8px}
+.q .n{display:inline-block;min-width:28px;color:var(--acento);font-weight:700}
+.req{color:var(--acento)}
+input[type=text],input[type=email],textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,.op:focus-within{outline:3px solid color-mix(in srgb,var(--marca) 35%,transparent);outline-offset:1px;border-color:var(--marca)}
+.ops{display:grid;gap:8px}
+.op{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg)}
+.op input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--marca);flex:none}
+.op:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+.otros{margin-top:8px;display:none}.otros.on{display:block}
+.err{color:var(--acento);font-size:14px;margin-top:6px;display:none}.err.on{display:block}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 24px;border-radius:12px;font:600 16px Inter,sans-serif;cursor:pointer;border:1.5px solid var(--marca)}
+.btn.p{background:var(--marca);color:var(--card)}.btn.s{background:transparent;color:var(--marca)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.lista{margin:0 0 18px;padding-left:1.2em}.lista li{margin-bottom:4px}
+.guardado{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+.fin{text-align:center}.fin .sello{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--marca-suave);display:grid;place-items:center}
+.prev{font-size:13px;background:var(--marca-suave);border-radius:10px;padding:10px 12px;margin-top:16px;color:var(--muted)}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:18px 0 6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="marca">Asesoría de marketing</div><div class="paso" id="lblPaso">Bienvenida</div></div>
+ <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+ <div class="pasos" id="pasos" aria-label="Secciones"></div>
+ <div class="aviso" role="note"><b>Importante</b>No compartas nombres completos de personas detenidas, números A, documentos migratorios, contraseñas ni información privada de familiares. Para desarrollar el producto solo necesitamos información general y procedimientos verificables.</div>
+ <form id="f" novalidate>
+  <section class="card intro" data-paso="0">
+   <h1>Formulario de diagnóstico</h1>
+   <p class="sub">Creación y comercialización de tu primera guía digital</p>
+   <p><b>¡Bienvenida!</b></p>
+   <p>Antes de nuestra sesión de asesoría de marketing, quiero conocer un poco más sobre tu proyecto, tu experiencia y la información que deseas compartir.</p>
+   <p>El objetivo es aprovechar al máximo nuestra hora de trabajo para comenzar a estructurar tu guía digital, definir su propuesta de valor y establecer cómo podrás comercializarla.</p>
+   <p>No necesitas tener todas las respuestas. Lo importante es que compartas lo que sabes hasta ahora.</p>
+   <div class="q" style="margin-top:22px"><label class="t" for="correo">Tu correo electrónico <span class="req">*</span></label>
+    <input type="email" id="correo" name="correo" autocomplete="email" placeholder="tu@correo.com">
+    <div class="err" id="err-correo">Escribe un correo válido para poder contactarte.</div></div>
+  </section>
+  <div id="secciones"></div>
+  <section class="card" data-paso="8" hidden>
+   <h2>8. Material para nuestra sesión</h2>
+   <p>Por favor, prepara y comparte antes de nuestra reunión:</p>
+   <ul class="lista">
+    <li>Cualquier información que hayas recopilado sobre cómo realizar las llamadas.</li>
+    <li>Enlaces de páginas web o plataformas que utilizas.</li>
+    <li>Capturas de pantalla de los procedimientos.</li>
+    <li>Videos o tutoriales que hayas preparado.</li>
+    <li>Ejemplos de preguntas frecuentes que recibes.</li>
+    <li>Tus redes sociales, si ya tienes alguna.</li>
+   </ul>
+   <div class="q"><label class="t" for="material">Si ya lo tienes, pega aquí los enlaces (Google Drive, Dropbox, YouTube, redes sociales…)</label>
+    <textarea id="material" name="material" placeholder="Opcional"></textarea></div>
+   <p style="margin:18px 0 0">¡Nos vemos en nuestra sesión! El objetivo es comenzar a transformar tus conocimientos en un producto digital organizado, útil y comercializable.</p>
+  </section>
+  <section class="card fin" data-paso="9" hidden>
+   <div class="sello"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--marca)"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+   <h2>¡Gracias! Recibí tus respuestas</h2>
+   <p>Las revisaré antes de nuestra sesión para que aprovechemos al máximo nuestra hora de trabajo.</p>
+   <p>¡Nos vemos en nuestra sesión! El objetivo es comenzar a transformar tus conocimientos en un producto digital organizado, útil y comercializable.</p>
+   <div class="prev" id="prev" hidden>Vista previa: el formulario todavía no está conectado a la hoja de cálculo, así que estas respuestas no se guardaron.</div>
+  </section>
+  <div class="err" id="err-envio" style="text-align:center">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</div>
+  <div class="nav" id="nav">
+   <button type="button" class="btn s" id="atras" hidden>Atrás</button>
+   <button type="button" class="btn p" id="sig" style="margin-left:auto">Comenzar</button>
+  </div>
+  <div class="guardado" id="guardado">Tus respuestas se guardan en este navegador mientras completas el formulario.</div>
+ </form>
+ <footer>Desarrollado por Mercadeo MRR LLC</footer>
+</div>
+<iframe name="envio" id="envio" title="envío" style="display:none"></iframe>
+<form id="fEnvio" method="POST" target="envio" style="display:none"></form>
+<script>
+{
+/* ===== PEGAR AQUÍ la URL de Apps Script que termina en /exec ===== */
+const ENDPOINT='PEGAR_URL_APPS_SCRIPT_AQUI';
+
+const SECCIONES=[{"t": "1. Sobre ti y tu experiencia", "q": [{"k": "p1", "tipo": "tx", "t": "¿Cuál es tu nombre y a qué te dedicas actualmente?", "o": null}, {"k": "p2", "tipo": "ta", "t": "¿Cómo nació tu interés en ayudar a familiares de personas detenidas por ICE?", "o": null}, {"k": "p3", "tipo": "ta", "t": "¿Has vivido personalmente esta situación o has ayudado a otras personas a comunicarse con familiares detenidos?", "o": null}, {"k": "p4", "tipo": "tx", "t": "¿Cuánto tiempo llevas investigando o ayudando con este proceso?", "o": null}, {"k": "p5", "tipo": "ta", "t": "¿Qué experiencia o conocimientos consideras que te hacen capaz de enseñar este procedimiento?", "o": null}]}, {"t": "2. Sobre el problema que quieres resolver", "q": [{"k": "p6", "tipo": "ta", "t": "¿Cuál es el principal problema que enfrentan las personas que tienen un familiar detenido por ICE y viven fuera de Estados Unidos?", "o": null}, {"k": "p7", "tipo": "ta", "t": "¿Por qué es tan complicado llamar desde Venezuela u otros países de Latinoamérica?", "o": null}, {"k": "p8", "tipo": "cb", "t": "¿Qué dificultades has identificado?", "o": ["No saben a qué número llamar.", "No saben cómo funcionan las llamadas de los centros de detención.", "No pueden completar llamadas internacionales.", "No saben cómo agregar saldo o comprar créditos.", "No conocen los proveedores telefónicos que utilizan los centros.", "No saben cómo identificar en qué centro está detenida la persona.", "No saben cómo comunicarse con el centro de detención."]}, {"k": "p9", "tipo": "ta", "t": "¿Qué países quieres incluir en tu guía?", "o": null}, {"k": "p10", "tipo": "ta", "t": "¿Quieres que la información aplique a todos los centros de detención de ICE o solamente a determinados centros?", "o": null}]}, {"t": "3. Sobre el contenido de la guía", "q": [{"k": "p11", "tipo": "ta", "t": "Explica paso a paso cómo una persona que vive en Venezuela puede llamar a un familiar detenido en Estados Unidos.", "o": null}, {"k": "p12", "tipo": "ta", "t": "¿El procedimiento cambia dependiendo del país desde donde se realiza la llamada? Explica lo que conoces.", "o": null}, {"k": "p13", "tipo": "ta", "t": "¿Qué aplicaciones, páginas web, plataformas o servicios telefónicos se necesitan?", "o": null}, {"k": "p14", "tipo": "ta", "t": "¿Qué compañías o proveedores telefónicos utilizan los centros de detención que conoces?", "o": null}, {"k": "p15", "tipo": "ta", "t": "¿Se necesita crear una cuenta, comprar créditos o realizar algún pago? Explica cómo funciona.", "o": null}, {"k": "p16", "tipo": "ta", "t": "¿Tienes información sobre los números telefónicos, códigos o instrucciones específicas que deben utilizarse?", "o": null}, {"k": "p17", "tipo": "ta", "t": "¿Tienes capturas de pantalla, fotografías, videos, tutoriales o documentos que puedan ayudarnos a explicar el procedimiento?", "o": null}, {"k": "p18", "tipo": "ta", "t": "¿Cuáles son los errores más comunes que cometen las personas cuando intentan llamar?", "o": null}, {"k": "p19", "tipo": "ta", "t": "¿Qué información te gustaría que una persona tuviera en sus manos después de leer tu guía?", "o": null}]}, {"t": "4. Sobre tu cliente ideal", "q": [{"k": "p20", "tipo": "cb", "t": "¿Quién es la persona que compraría esta guía?", "o": ["Madres.", "Esposas o esposos.", "Hijos.", "Hermanos.", "Otros familiares."]}, {"k": "p21", "tipo": "ta", "t": "¿En qué países se encuentran principalmente estas personas?", "o": null}, {"k": "p22", "tipo": "tx", "t": "¿Qué edad aproximada tienen?", "o": null}, {"k": "p23", "tipo": "ta", "t": "¿Qué sienten o qué les preocupa cuando intentan comunicarse con su familiar?", "o": null}, {"k": "p24", "tipo": "ta", "t": "¿Qué es lo que más necesitan: información, instrucciones paso a paso, acompañamiento o resolver un problema específico?", "o": null}]}, {"t": "5. Sobre el producto digital", "q": [{"k": "p25", "tipo": "cb", "t": "¿Cómo imaginas tu guía?", "o": ["PDF descargable.", "Manual paso a paso con imágenes.", "Video tutorial.", "PDF + videos.", "Guía con acompañamiento personalizado."]}, {"k": "p26", "tipo": "ta", "t": "¿Quieres que sea una guía general o que tenga instrucciones específicas para cada país?", "o": null}, {"k": "p27", "tipo": "ta", "t": "¿Tienes pensado incluir actualizaciones cuando cambien los procedimientos de los centros de detención?", "o": null}, {"k": "p28", "tipo": "ta", "t": "¿Has pensado cuánto te gustaría cobrar por esta guía? Si es así, ¿cuál sería el precio?", "o": null}, {"k": "p29", "tipo": "ta", "t": "¿Te gustaría ofrecer otros servicios adicionales, como asesorías individuales o ayuda personalizada?", "o": null}]}, {"t": "6. Sobre tu marca y la venta", "q": [{"k": "p30", "tipo": "ta", "t": "¿Ya tienes una cuenta de Instagram, TikTok, Facebook u otra plataforma para compartir esta información? Comparte los enlaces.", "o": null}, {"k": "p31", "tipo": "ta", "t": "¿Actualmente tienes seguidores o una comunidad de personas interesadas en este tema?", "o": null}, {"k": "p32", "tipo": "ta", "t": "¿Has vendido algún producto o servicio digital anteriormente?", "o": null}, {"k": "p33", "tipo": "cb", "t": "¿Cómo te gustaría vender la guía?", "o": ["Instagram.", "TikTok.", "WhatsApp.", "Página web.", "Una plataforma de productos digitales."]}, {"k": "p34", "tipo": "ta", "t": "¿Tienes logo, nombre de marca, colores o identidad visual?", "o": null}, {"k": "p35", "tipo": "ta", "t": "¿Estarías dispuesta a aparecer en videos explicando el procedimiento?", "o": null}]}, {"t": "7. Objetivos y expectativas", "q": [{"k": "p36", "tipo": "ta", "t": "¿Qué te gustaría conseguir con este proyecto durante los próximos tres meses?", "o": null}, {"k": "p37", "tipo": "tx", "t": "¿Cuántas guías te gustaría vender mensualmente?", "o": null}, {"k": "p38", "tipo": "ta", "t": "¿Qué es lo que más te cuesta actualmente para convertir esta idea en un producto que puedas vender?", "o": null}, {"k": "p39", "tipo": "ta", "t": "¿Qué esperas conseguir con nuestra sesión de asesoría?", "o": null}]}];
+const TOTAL=SECCIONES.length+2; /* 0 bienvenida, 1..7 secciones, 8 material */
+const CLAVE='diag-guia-digital-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.getElementById('secciones').innerHTML=SECCIONES.map((s,i)=>`
+ <section class="card" data-paso="${i+1}" hidden>
+  <h2>${esc(s.t)}</h2>
+  ${s.q.map(q=>{
+   const n=q.k.slice(1);
+   if(q.tipo==='cb') return `<fieldset class="q" style="border:0;padding:0;margin:0 0 26px"><legend class="t"><span class="n">${n}.</span>${esc(q.t)}</legend>
+    <div class="ops">${q.o.map((o,j)=>`<label class="op"><input type="checkbox" name="${q.k}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}
+    <label class="op"><input type="checkbox" name="${q.k}" value="__otros" data-otros="${q.k}"><span>Otros (explicar).</span></label></div>
+    <div class="otros" id="otros-${q.k}"><input type="text" name="${q.k}_otros" aria-label="Explica otros" placeholder="Explica aquí"></div></fieldset>`;
+   const campo=q.tipo==='tx'?`<input type="text" id="${q.k}" name="${q.k}">`:`<textarea id="${q.k}" name="${q.k}"></textarea>`;
+   const req=q.k==='p1'?' <span class="req">*</span>':'';
+   return `<div class="q"><label class="t" for="${q.k}"><span class="n">${n}.</span>${esc(q.t)}${req}</label>${campo}${q.k==='p1'?'<div class="err" id="err-p1">Cuéntanos al menos tu nombre.</div>':''}</div>`;
+  }).join('')}
+ </section>`).join('');
+
+const f=document.getElementById('f'),pasosEl=document.getElementById('pasos');
+let paso=0,maxPaso=0;
+pasosEl.innerHTML=Array.from({length:TOTAL},(_,i)=>`<button type="button" data-ir="${i}" aria-label="${i===0?'Bienvenida':'Sección '+i}">${i===0?'✦':i}</button>`).join('');
+
+function mostrar(n){
+ paso=n;maxPaso=Math.max(maxPaso,n);
+ f.querySelectorAll('section[data-paso]').forEach(s=>s.hidden=+s.dataset.paso!==n);
+ const fin=n===9;
+ document.getElementById('nav').hidden=fin;document.getElementById('guardado').hidden=fin;
+ document.getElementById('atras').hidden=n===0;
+ document.getElementById('sig').textContent=n===0?'Comenzar':n===TOTAL-1?'Enviar respuestas':'Siguiente';
+ document.getElementById('barra').style.width=(fin?100:Math.round(n/(TOTAL-1)*100))+'%';
+ document.getElementById('lblPaso').textContent=fin?'Enviado':n===0?'Bienvenida':`Sección ${n} de ${TOTAL-1}`;
+ pasosEl.hidden=fin;
+ pasosEl.querySelectorAll('button').forEach(b=>{const i=+b.dataset.ir;b.className=i===n?'actual':i<=maxPaso?'hecho':'';b.disabled=i>maxPaso;});
+ window.scrollTo(0,0);
+ try{parent.postMessage({diagScrollTop:true},'*')}catch(e){}
+}
+function valido(n){
+ let ok=true;
+ if(n===0){const v=f.correo.value.trim();const b=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);document.getElementById('err-correo').classList.toggle('on',!b);if(!b){ok=false;f.correo.focus()}}
+ if(n===1){const b=f.p1.value.trim().length>1;document.getElementById('err-p1').classList.toggle('on',!b);if(!b){ok=false;f.p1.focus()}}
+ return ok;
+}
+function datos(){
+ const d={correo:f.correo.value.trim(),material:f.material.value.trim()};
+ SECCIONES.forEach(s=>s.q.forEach(q=>{
+  if(q.tipo==='cb'){
+   const v=[...f.querySelectorAll(`input[name="${q.k}"]:checked`)].map(i=>i.value).filter(x=>x!=='__otros');
+   const ot=f.querySelector(`input[data-otros="${q.k}"]`).checked;const tx=f[q.k+'_otros'].value.trim();
+   if(ot)v.push('Otros: '+(tx||'(sin explicar)'));
+   d[q.k]=v.join(' | ');
+  } else d[q.k]=f[q.k].value.trim();
+ }));
+ return d;
+}
+/* Borrador en el navegador */
+function guardar(){try{
+ const g={};f.querySelectorAll('input,textarea').forEach(el=>{if(!el.name)return;if(el.type==='checkbox'){g[el.name+'::'+el.value]=el.checked}else g[el.name]=el.value});
+ g.__paso=paso;g.__max=maxPaso;localStorage.setItem(CLAVE,JSON.stringify(g));}catch(e){}}
+function cargar(){try{
+ const g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(!g)return;
+ f.querySelectorAll('input,textarea').forEach(el=>{if(!el.name)return;if(el.type==='checkbox'){el.checked=!!g[el.name+'::'+el.value]}else if(g[el.name]!=null)el.value=g[el.name]});
+ f.querySelectorAll('input[data-otros]').forEach(c=>document.getElementById('otros-'+c.dataset.otros).classList.toggle('on',c.checked));
+ maxPaso=Math.min(g.__max||0,TOTAL-1);}catch(e){}}
+f.addEventListener('input',guardar);
+f.addEventListener('change',e=>{const k=e.target.dataset.otros;if(k){const o=document.getElementById('otros-'+k);o.classList.toggle('on',e.target.checked);if(e.target.checked)o.querySelector('input').focus()}guardar()});
+f.addEventListener('submit',e=>e.preventDefault());
+
+function enviar(){
+ const btn=document.getElementById('sig');btn.disabled=true;btn.textContent='Enviando…';
+ document.getElementById('err-envio').classList.remove('on');
+ let hecho=false;
+ const terminar=()=>{if(hecho)return;hecho=true;btn.disabled=false;try{localStorage.removeItem(CLAVE)}catch(e){}mostrar(9)};
+ if(ENDPOINT.indexOf('script.google.com')===-1){document.getElementById('prev').hidden=false;setTimeout(terminar,500);return;}
+ const fe=document.getElementById('fEnvio');fe.action=ENDPOINT;fe.innerHTML='';
+ const d=datos();d.origen='formulario-diagnostico';
+ Object.keys(d).forEach(k=>{const i=document.createElement('textarea');i.name=k;i.value=d[k];fe.appendChild(i)});
+ const ifr=document.getElementById('envio');ifr.onload=terminar;
+ try{fe.submit()}catch(e){hecho=true;btn.disabled=false;btn.textContent='Enviar respuestas';document.getElementById('err-envio').classList.add('on');return}
+ setTimeout(terminar,6000);
+}
+document.getElementById('sig').addEventListener('click',()=>{if(!valido(paso))return;if(paso===TOTAL-1){enviar();return}mostrar(paso+1);guardar()});
+document.getElementById('atras').addEventListener('click',()=>{mostrar(Math.max(0,paso-1));guardar()});
+pasosEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const n=+b.dataset.ir;if(n>paso&&!valido(paso))return;mostrar(n);guardar()});
+
+cargar();mostrar(0);
+
+/* Altura para iframe (Systeme.io): medir el body, nunca documentElement */
+let ultimo=0;
+const alto=()=>{const h=Math.ceil(document.body.getBoundingClientRect().height);if(h>300&&Math.abs(h-ultimo)>2){ultimo=h;try{parent.postMessage({rbjAltura:h},'*')}catch(e){}}};
+window.addEventListener('load',alto);window.addEventListener('resize',alto);setInterval(alto,800);
+}
+</script>
+</body>
+</html>
